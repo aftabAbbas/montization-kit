@@ -44,6 +44,9 @@ class AdKitAnalytics private constructor(
     }
 
     fun postAnalytics(message: String) {
+        if (message.isNotBlank()) {
+            AdLoadTracker.emit(message.trim().replace(" ", "_"), emptyMap())
+        }
         try {
             Log.d("AdKit_Logs", "is debug ${isDebug}")
             if (!isDebug) {
@@ -64,6 +67,19 @@ class AdKitAnalytics private constructor(
     }
 
     fun postRevenue(name: String, bundle: Bundle) {
+        // To the app (for example PostHog) even when postRevenueOnFireBase is off.
+        try {
+            val properties = mutableMapOf<String, Any>("source_event" to name)
+            bundle.keySet().forEach { key ->
+                @Suppress("DEPRECATION")
+                val value = bundle.get(key) ?: return@forEach
+                // "ad_source" holds AdValue.precisionType, not the network.
+                val propertyKey = if (key == "ad_source") "precision_type" else key
+                properties[propertyKey] = if (value is Number || value is Boolean) value else value.toString()
+            }
+            AdLoadTracker.emit(AdLoadTracker.EVENT_REVENUE, properties)
+        } catch (_: Throwable) {
+        }
         try {
             if (postRevenueOnFireBase) {
                 if (!isDebug) {

@@ -43,7 +43,7 @@ android {
 }
 
 group = "com.github.aftabAbbas"
-version = "3.4.4-adapter-track1"
+version = "3.4.4-adapter-track2"
 
 
 afterEvaluate {
@@ -53,7 +53,7 @@ afterEvaluate {
                 from(components["release"])
                 groupId = "com.github.aftabAbbas"
                 artifactId = "montization-kit"
-                version = "3.4.4-adapter-track1"
+                version = "3.4.4-adapter-track2"
             }
         }
     }

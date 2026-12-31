@@ -25,6 +25,9 @@ object AdLoadTracker {
     const val EVENT_LOADED = "ad_loaded"
     const val EVENT_FAILED = "ad_load_failed"
 
+    /** Paid impression revenue (same values AdKit sends to Firebase as admob_revenue). */
+    const val EVENT_REVENUE = "ad_revenue"
+
     fun interface Listener {
         /** [properties] holds only strings and numbers, ready for an analytics event. */
         fun onAdLoadEvent(event: String, properties: Map<String, Any>)
@@ -89,7 +92,8 @@ object AdLoadTracker {
         if (tried.isNotEmpty()) put("networks_tried", tried)
     }
 
-    private fun emit(event: String, properties: Map<String, Any>) {
+    /** Also used by [AdKitAnalytics] to pass its Firebase events (splash events, revenue) to the app. */
+    internal fun emit(event: String, properties: Map<String, Any>) {
         try {
             listener?.onAdLoadEvent(event, properties)
         } catch (_: Throwable) {
