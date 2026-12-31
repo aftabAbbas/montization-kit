@@ -1,5 +1,6 @@
 package io.monetize.kit.sdk.ads.open
 
+import io.monetize.kit.sdk.core.utils.analytics.AdLoadTracker
 import android.app.Activity
 import android.app.Application
 import android.content.Context
@@ -199,6 +200,7 @@ class AdKitOpenAdManager private constructor(
                             startDelayHandler()
                             Log.d("AdKit_Logs", "instant open ad called")
 
+                            val tracked = AdLoadTracker.start(AdLoadTracker.TYPE_OPEN, "instant_open", adId)
                             AppOpenAd.load(
                                 mContext,
                                 adId,
@@ -207,6 +209,7 @@ class AdKitOpenAdManager private constructor(
                                     override fun onAdLoaded(appOpenAd: AppOpenAd) {
                                         super.onAdLoaded(appOpenAd)
                                         Log.d("AdKit_Logs", "instant open ad loaded")
+                                        tracked.loaded(appOpenAd.responseInfo)
                                         canRequestAd = true
                                         mAppOpenAd = appOpenAd
                                         mAppOpenAd?.revenueListener(adId)
@@ -227,6 +230,7 @@ class AdKitOpenAdManager private constructor(
                                         super.onAdFailedToLoad(loadAdError)
 
                                         Log.d("AdKit_Logs", "instant open ad failed")
+                                        tracked.failed(loadAdError)
 
                                         canRequestAd = true
                                         mAppOpenAd = null
@@ -306,6 +310,7 @@ class AdKitOpenAdManager private constructor(
 
             Log.d("AdKit_Logs", "preload open ad called")
 
+            val tracked = AdLoadTracker.start(AdLoadTracker.TYPE_OPEN, "preload_open", adId)
 
             AppOpenAd.load(
                 mContext,
@@ -316,6 +321,7 @@ class AdKitOpenAdManager private constructor(
                         super.onAdLoaded(appOpenAd)
 
                         Log.d("AdKit_Logs", "preload open ad loaded")
+                        tracked.loaded(appOpenAd.responseInfo)
                         canRequestAd = true
                         mAppOpenAd = appOpenAd
                         mAppOpenAd?.revenueListener(adId)
@@ -330,6 +336,7 @@ class AdKitOpenAdManager private constructor(
 
 
                         Log.d("AdKit_Logs", "preload open ad failed")
+                        tracked.failed(loadAdError)
                         canRequestAd = true
                         mAppOpenAd = null
                     }

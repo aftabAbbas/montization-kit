@@ -1,5 +1,6 @@
 package io.monetize.kit.sdk.ads.native_ad
 
+import io.monetize.kit.sdk.core.utils.analytics.AdLoadTracker
 import android.content.Context
 import android.widget.LinearLayout
 import com.google.android.gms.ads.AdListener
@@ -78,11 +79,13 @@ class NativeAdSingleController {
                         AdKit.nativeIdManager.getNextNativeId(placement = nativeControllerConfig.adIdKey)
                             ?: ""
 
+                    val tracked = AdLoadTracker.start(AdLoadTracker.TYPE_NATIVE, nativeControllerConfig.placementKey, id)
                     val builder = AdLoader.Builder(
                         context, id
 
                     )
                     builder.forNativeAd { newNativeAd: NativeAd ->
+                        tracked.loaded(newNativeAd.responseInfo)
                         canRequestLargeAd = true
                         largeAndSmallNativeAd = newNativeAd
 //                        CoroutineScope(Dispatchers.Main).launch {
@@ -114,6 +117,7 @@ class NativeAdSingleController {
 
                         override fun onAdFailedToLoad(p0: LoadAdError) {
                             super.onAdFailedToLoad(p0)
+                            tracked.failed(p0)
                             canRequestLargeAd = true
                             largeAndSmallNativeAd = null
                             adControllerListener?.onAdFailed("${nativeControllerConfig.placementKey} is failed with code: ${p0.code}, message: ${p0.message}")

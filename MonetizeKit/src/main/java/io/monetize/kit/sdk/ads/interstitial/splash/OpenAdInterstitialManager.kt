@@ -1,5 +1,6 @@
 package io.monetize.kit.sdk.ads.interstitial.splash
 
+import io.monetize.kit.sdk.core.utils.analytics.AdLoadTracker
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
@@ -153,6 +154,7 @@ internal class OpenAdInterstitialManager private constructor(
                     canRequestAd = false
                     startDelayHandler()
 
+                    val tracked = AdLoadTracker.start(AdLoadTracker.TYPE_SPLASH_OPEN, placementKey, adId)
                     AppOpenAd.load(
                         activity,
                         adId,
@@ -160,6 +162,7 @@ internal class OpenAdInterstitialManager private constructor(
                         object : AppOpenAd.AppOpenAdLoadCallback() {
                             override fun onAdLoaded(appOpenAd: AppOpenAd) {
                                 super.onAdLoaded(appOpenAd)
+                                tracked.loaded(appOpenAd.responseInfo)
                                 canRequestAd = true
                                 mAppOpenAd = appOpenAd
                                 mAppOpenAd?.revenueListener(adId)
@@ -176,6 +179,7 @@ internal class OpenAdInterstitialManager private constructor(
 
                             override fun onAdFailedToLoad(loadAdError: LoadAdError) {
                                 super.onAdFailedToLoad(loadAdError)
+                                tracked.failed(loadAdError)
                                 canRequestAd = true
                                 mAppOpenAd = null
                                 handleException(

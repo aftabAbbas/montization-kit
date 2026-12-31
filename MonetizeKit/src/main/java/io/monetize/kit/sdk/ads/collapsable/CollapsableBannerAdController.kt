@@ -1,6 +1,7 @@
 package io.monetize.kit.sdk.ads.collapsable
 
 
+import io.monetize.kit.sdk.core.utils.analytics.AdLoadTracker
 import android.app.Activity
 import android.os.Bundle
 import android.view.View
@@ -119,6 +120,7 @@ class CollapsableBannerAdController private constructor(
                             val id =
                                 AdKit.bannerIdManager.getNextBannerId(bannerControllerConfig.adIdKey)
                                     ?: ""
+                            val tracked = AdLoadTracker.start(AdLoadTracker.TYPE_COLLAPSIBLE, bannerControllerConfig.placementKey, id)
                             val collapseBannerAd = AdView(mContext).apply {
                                 this.adUnitId = id
 
@@ -145,6 +147,7 @@ class CollapsableBannerAdController private constructor(
                             collapseBannerAd.adListener = object : AdListener() {
                                 override fun onAdLoaded() {
                                     super.onAdLoaded()
+                                    tracked.loaded(collapseBannerAd.responseInfo)
                                     if (mContext.isFinishing || mContext.isDestroyed || mContext.isChangingConfigurations) {
                                         collapseBannerAd.destroy()
                                         return
@@ -173,6 +176,7 @@ class CollapsableBannerAdController private constructor(
 
                                 override fun onAdFailedToLoad(p0: LoadAdError) {
                                     super.onAdFailedToLoad(p0)
+                                    tracked.failed(p0)
                                     if (mContext.isFinishing || mContext.isDestroyed || mContext.isChangingConfigurations) {
                                         collapseBannerAd.destroy()
                                         return

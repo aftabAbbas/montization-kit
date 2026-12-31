@@ -1,5 +1,6 @@
 package io.monetize.kit.sdk.ads.rewarded
 
+import io.monetize.kit.sdk.core.utils.analytics.AdLoadTracker
 import android.app.Activity
 import android.content.Context
 import android.os.Handler
@@ -282,12 +283,14 @@ class RewardAdController private constructor(
 
                 val id = AdKit.rewardAdIdManager.getNextRewardId(adIdKey) ?: ""
 
+                val tracked = AdLoadTracker.start(AdLoadTracker.TYPE_REWARDED, adIdKey, id)
                 RewardedAd.load(
                     context,id
                     ,
                     AdRequest.Builder().build(),
                     object : RewardedAdLoadCallback() {
                         override fun onAdLoaded(ad: RewardedAd) {
+                            tracked.loaded(ad.responseInfo)
                             rewardAd = ad
                             rewardAd?.revenueListener(id)
 
@@ -295,6 +298,7 @@ class RewardAdController private constructor(
                         }
 
                         override fun onAdFailedToLoad(adError: LoadAdError) {
+                            tracked.failed(adError)
                             rewardAd = null
                             canRequestAd = true
                         }
@@ -338,11 +342,13 @@ class RewardAdController private constructor(
                     val id = AdKit.rewardAdIdManager.getNextRewardId(adIdKey) ?: ""
                     adLoadingDialog?.showAlertDialog()
                     startDelayHandler()
+                    val tracked = AdLoadTracker.start(AdLoadTracker.TYPE_REWARDED, placementKey, id)
                     RewardedAd.load(
                         context,id,
                         AdRequest.Builder().build(),
                         object : RewardedAdLoadCallback() {
                             override fun onAdLoaded(ad: RewardedAd) {
+                                tracked.loaded(ad.responseInfo)
                                 rewardAd = ad
                                 rewardAd?.revenueListener(id)
                                 canRequestAd = true
@@ -354,6 +360,7 @@ class RewardAdController private constructor(
                             }
 
                             override fun onAdFailedToLoad(adError: LoadAdError) {
+                                tracked.failed(adError)
                                 canRequestAd = true
                                 handlerRemoveCallback(
                                     reason = "ad failed to load code: ${adError.code} message: ${adError.message}"

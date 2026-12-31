@@ -1,5 +1,6 @@
 package io.monetize.kit.sdk.ads.banner
 
+import io.monetize.kit.sdk.core.utils.analytics.AdLoadTracker
 import android.app.Activity
 import android.view.View
 import android.view.ViewGroup
@@ -72,6 +73,7 @@ class AdKitBannerController {
                     }
                     canRequestBannerAd = false
                     val id =AdKit.bannerIdManager.getNextBannerId(adIdKey) ?: ""
+                    val tracked = AdLoadTracker.start(AdLoadTracker.TYPE_BANNER, placementKey, id)
                     val bannerAd = AdView(context).apply {
                         this.adUnitId = id
                         this.setAdSize(
@@ -85,6 +87,7 @@ class AdKitBannerController {
                     bannerAd.adListener = object : AdListener() {
                         override fun onAdLoaded() {
                             super.onAdLoaded()
+                            tracked.loaded(bannerAd.responseInfo)
                             canRequestBannerAd = true
                             adView = bannerAd
                             adView?.revenueListener(id)
@@ -104,6 +107,7 @@ class AdKitBannerController {
 
                         override fun onAdFailedToLoad(p0: LoadAdError) {
                             super.onAdFailedToLoad(p0)
+                            tracked.failed(p0)
                             canRequestBannerAd = true
                             adView = null
                             adControllerListener?.onAdFailed("$placementKey is failed with code: ${p0.code}, message: ${p0.message}")

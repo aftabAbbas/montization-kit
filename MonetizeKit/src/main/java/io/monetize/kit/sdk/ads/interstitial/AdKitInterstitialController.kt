@@ -1,5 +1,6 @@
 package io.monetize.kit.sdk.ads.interstitial
 
+import io.monetize.kit.sdk.core.utils.analytics.AdLoadTracker
 import android.app.Activity
 import android.content.Context
 import android.os.Handler
@@ -276,12 +277,14 @@ class InterstitialController private constructor(
                 canRequestAd = false
 
                 val id = AdKit.interIdManager.getNextInterId(adIdKey) ?: ""
+                val tracked = AdLoadTracker.start(AdLoadTracker.TYPE_INTER, adIdKey, id)
                 InterstitialAd.load(
                     context, id,
                     AdRequest.Builder().build(),
                     object : InterstitialAdLoadCallback() {
                         override fun onAdLoaded(interstitialAd: InterstitialAd) {
                             super.onAdLoaded(interstitialAd)
+                            tracked.loaded(interstitialAd.responseInfo)
                             admobInterAd = interstitialAd
                             admobInterAd?.revenueListener(id)
 
@@ -290,6 +293,7 @@ class InterstitialController private constructor(
 
                         override fun onAdFailedToLoad(loadAdError: LoadAdError) {
                             super.onAdFailedToLoad(loadAdError)
+                            tracked.failed(loadAdError)
                             admobInterAd = null
                             canRequestAd = true
                         }
@@ -330,12 +334,14 @@ class InterstitialController private constructor(
                     adLoadingDialog?.showAlertDialog()
                     startDelayHandler()
                     val id = AdKit.interIdManager.getNextInterId(adIdKey) ?: ""
+                    val tracked = AdLoadTracker.start(AdLoadTracker.TYPE_INTER, placementKey, id)
                     InterstitialAd.load(
                         context, id,
                         AdRequest.Builder().build(),
                         object : InterstitialAdLoadCallback() {
                             override fun onAdLoaded(p0: InterstitialAd) {
                                 super.onAdLoaded(p0)
+                                tracked.loaded(p0.responseInfo)
                                 admobInterAd = p0
                                 admobInterAd?.revenueListener(
                                     id
@@ -350,6 +356,7 @@ class InterstitialController private constructor(
                             }
 
                             override fun onAdFailedToLoad(p0: LoadAdError) {
+                                tracked.failed(p0)
                                 canRequestAd = true
                                 handlerRemoveCallback(
                                     reason = "$placementKey ad failed to load code: ${p0.code} message: ${p0.message}"

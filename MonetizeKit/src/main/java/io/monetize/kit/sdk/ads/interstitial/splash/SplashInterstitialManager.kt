@@ -1,5 +1,6 @@
 package io.monetize.kit.sdk.ads.interstitial.splash
 
+import io.monetize.kit.sdk.core.utils.analytics.AdLoadTracker
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
@@ -90,12 +91,14 @@ internal class SplashInterstitialManager private constructor(
                 val adId = AdKit.interIdManager.getNextInterId(adIdKey) ?: ""
 //                if (adId.isNullOrEmpty()) throw IllegalStateException("Splash Ad IDs not set. Call setSplashId() first.")
 
+                val tracked = AdLoadTracker.start(AdLoadTracker.TYPE_SPLASH_INTER, placementKey, adId)
                 InterstitialAd.load(
                     context, adId,
                     AdRequest.Builder().build(),
                     object : InterstitialAdLoadCallback() {
                         override fun onAdLoaded(splashAd: InterstitialAd) {
                             super.onAdLoaded(splashAd)
+                            tracked.loaded(splashAd.responseInfo)
                             interstitialAd = splashAd
                             interstitialAd?.revenueListener(adId)
 
@@ -114,6 +117,7 @@ internal class SplashInterstitialManager private constructor(
 
                         override fun onAdFailedToLoad(loadAdError: LoadAdError) {
                             super.onAdFailedToLoad(loadAdError)
+                            tracked.failed(loadAdError)
                             interstitialAd = null
                             canRequestAd = true
                             handleException(

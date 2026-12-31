@@ -42,8 +42,8 @@ android {
     }
 }
 
-group = "com.github.Usman228811"
-version = "3.4.4-adapter"
+group = "com.github.aftabAbbas"
+version = "3.4.4-adapter-track1"
 
 
 afterEvaluate {
@@ -51,9 +51,9 @@ afterEvaluate {
         publications {
             create<MavenPublication>("release") {
                 from(components["release"])
-                groupId = "com.github.Usman228811"
-                artifactId = "MonetizeKit"
-                version = "3.4.4-adapter"
+                groupId = "com.github.aftabAbbas"
+                artifactId = "montization-kit"
+                version = "3.4.4-adapter-track1"
             }
         }
     }
